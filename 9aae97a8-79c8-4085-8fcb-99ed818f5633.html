@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клікер - Простий клікер</title>
+    <meta name="description" content="Простий сайт клікер з однією кнопкою та можливістю виходу">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#3B82F6",
+                        secondary: "#1E40AF",
+                        accent: "#10B981"
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .click-animation {
+            animation: clickEffect 0.3s ease;
+        }
+        
+        @keyframes clickEffect {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        
+        .exit-modal {
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col items-center justify-center p-4">
+    <header class="w-full max-w-2xl mb-8">
+        <div class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-2">Клікер</h1>
+            <p class="text-gray-600 text-lg">Простий сайт з однією кнопкою</p>
+        </div>
+    </header>
+
+    <main class="w-full max-w-2xl">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 mb-6">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-blue-100 rounded-full mb-4">
+                    <span class="text-3xl font-bold text-blue-600" id="clickCount">0</span>
+                </div>
+                <h2 class="text-2xl font-semibold text-gray-800">Кількість кліків</h2>
+            </div>
+            
+            <div class="flex flex-col items-center space-y-6">
+                <!-- Основна кнопка клікера -->
+                <button 
+                    id="clickerButton"
+                    class="w-64 h-64 rounded-full bg-gradient-to-r from-primary to-secondary text-white text-2xl font-bold shadow-lg hover:shadow-xl active:shadow-inner transition-all duration-200 flex items-center justify-center relative overflow-hidden group"
+                >
+                    <span class="relative z-10">Клікер</span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+                    <div class="absolute -inset-4 bg-gradient-to-r from-accent to-emerald-400 opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-300"></div>
+                </button>
+                
+                <!-- Кнопка виходу -->
+                <button 
+                    id="exitButton"
+                    class="px-8 py-3 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center space-x-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Вийти з сайту</span>
+                </button>
+            </div>
+            
+            <!-- Статистика -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-blue-50 p-4 rounded-lg text-center">
+                        <p class="text-sm text-gray-600 mb-1">Кліків за хвилину</p>
+                        <p class="text-2xl font-bold text-blue-700" id="clicksPerMinute">0</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg text-center">
+                        <p class="text-sm text-gray-600 mb-1">Найкращий результат</p>
+                        <p class="text-2xl font-bold text-green-700" id="bestScore">0</p>
+                    </div>
+                    <div class="bg-purple-50 p-4 rounded-lg text-center">
+                        <p class="text-sm text-gray-600 mb-1">Середній час</p>
+                        <p class="text-2xl font-bold text-purple-700" id="averageTime">0с</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Інструкція -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-xl font-semibold text-gray-800 mb-4">Як користуватися:</h3>
+            <ul class="space-y-2 text-gray-600">
+                <li class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-green-500 mr-2 mt-0.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Натискайте кнопку <strong>"Клікер"</strong> щоб збільшувати лічильник</span>
+                </li>
+                <li class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 mr-2 mt-0.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Натисніть кнопку <strong>"Вийти з сайту"</strong> щоб закрити цю сторінку</span>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <footer class="mt-8 text-center text-gray-500 text-sm">
+        <p>© 2023 Простий клікер сайт. Натискайте кнопку "Клікер" та насолоджуйтесь!</p>
+    </footer>
+
+    <!-- Модальне вікно виходу -->
+    <div id="exitModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl max-w-md w-full exit-modal p-6">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-gray-800 mb-2">Вийти з сайту?</h3>
+                <p class="text-gray-600">Ви впевнені, що хочете залишити цей сайт? Ваш результат кліків: <span id="finalScore" class="font-bold text-blue-600">0</span></p>
+            </div>
+            
+            <div class="flex space-x-4">
+                <button 
+                    id="cancelExit"
+                    class="flex-1 py-3 bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium rounded-lg transition-colors duration-200"
+                >
+                    Скасувати
+                </button>
+                <button 
+                    id="confirmExit"
+                    class="flex-1 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors duration-200 flex items-center justify-center space-x-2"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                    </svg>
+                    <span>Так, вийти</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Дані для клікера
+        let clickCount = 0;
+        let bestScore = 0;
+        let clickTimes = [];
+        let clickStartTime = Date.now();
+        let clicksInCurrentMinute = 0;
+        let minuteTimer = null;
+        
+        // Елементи DOM
+        const clickerButton = document.getElementById('clickerButton');
+        const exitButton = document.getElementById('exitButton');
+        const clickCountElement = document.getElementById('clickCount');
+        const bestScoreElement = document.getElementById('bestScore');
+        const clicksPerMinuteElement = document.getElementById('clicksPerMinute');
+        const averageTimeElement = document.getElementById('averageTime');
+        const exitModal = document.getElementById('exitModal');
+        const cancelExitButton = document.getElementById('cancelExit');
+        const confirmExitButton = document.getElementById('confirmExit');
+        const finalScoreElement = document.getElementById('finalScore');
+        
+        // Ініціалізація
+        function initClicker() {
+            // Завантажуємо збережені дані
+            const savedClickCount = localStorage.getItem('clicker_clickCount');
+            const savedBestScore = localStorage.getItem('clicker_bestScore');
+            
+            if (savedClickCount) {
+                clickCount = parseInt(savedClickCount);
+                updateClickCount();
+            }
+            
+            if (savedBestScore) {
+                bestScore = parseInt(savedBestScore);
+                bestScoreElement.textContent = bestScore;
+            }
+            
+            // Запускаємо таймер для лічильника кліків за хвилину
+            resetMinuteTimer();
+            
+            // Оновлюємо статистику
+            updateStats();
+        }
+        
+        // Оновлення лічильника кліків
+        function updateClickCount() {
+            clickCountElement.textContent = clickCount;
+            
+            // Оновлюємо найкращий результат
+            if (clickCount > bestScore) {
+                bestScore = clickCount;
+                bestScoreElement.textContent = bestScore;
+                localStorage.setItem('clicker_bestScore', bestScore);
+            }
+            
+            // Зберігаємо поточний лічильник
+            localStorage.setItem('clicker_clickCount', clickCount);
+        }
+        
+        // Скидання таймера хвилини
+        function resetMinuteTimer() {
+            if (minuteTimer) clearInterval(minuteTimer);
+            
+            clicksInCurrentMinute = 0;
+            clicksPerMinuteElement.textContent = clicksInCurrentMinute;
+            
+            minuteTimer = setInterval(() => {
+                clicksPerMinuteElement.textContent = clicksInCurrentMinute;
+                clicksInCurrentMinute = 0;
+            }, 60000); // 60 секунд
+        }
+        
+        // Оновлення статистики
+        function updateStats() {
+            // Оновлюємо кліки за хвилину
+            clicksPerMinuteElement.textContent = clicksInCurrentMinute;
+            
+            // Розраховуємо середній час між кліками
+            if (clickTimes.length > 1) {
+                let totalTime = 0;
+                for (let i = 1; i < clickTimes.length; i++) {
+                    totalTime += clickTimes[i] - clickTimes[i-1];
+                }
+                const averageTime = totalTime / (clickTimes.length - 1);
+                averageTimeElement.textContent = (averageTime / 1000).toFixed(2) + 'с';
+            }
+        }
+        
+        // Обробник кліку по головній кнопці
+        function handleClick() {
+            // Додаємо анімацію
+            clickerButton.classList.add('click-animation');
+            setTimeout(() => {
+                clickerButton.classList.remove('click-animation');
+            }, 300);
+            
+            // Збільшуємо лічильник
+            clickCount++;
+            clicksInCurrentMinute++;
+            
+            // Записуємо час кліку
+            clickTimes.push(Date.now());
+            if (clickTimes.length > 10) {
+                clickTimes.shift(); // Обмежуємо історію до 10 останніх кліків
+            }
+            
+            // Оновлюємо відображення
+            updateClickCount();
+            updateStats();
+            
+            // Випадковий ефект для кнопки
+            if (clickCount % 10 === 0) {
+                clickerButton.classList.add('animate-pulse');
+                setTimeout(() => {
+                    clickerButton.classList.remove('animate-pulse');
+                }, 1000);
+            }
+        }
+        
+        // Обробник кнопки виходу
+        function handleExitClick() {
+            finalScoreElement.textContent = clickCount;
+            exitModal.classList.remove('hidden');
+        }
+        
+        // Скасування виходу
+        function cancelExit() {
+            exitModal.classList.add('hidden');
+        }
+        
+        // Підтвердження виходу
+        function confirmExit() {
+            // Можна додати додаткову логіку перед виходом
+            // Наприклад, збереження результатів на сервер
+            
+            // Закриваємо вікно
+            window.close();
+            
+            // Якщо window.close() не працює (залежить від браузера та налаштувань),
+            // перенаправляємо на порожню сторінку або попередню
+            setTimeout(() => {
+                window.location.href = 'about:blank';
+            }, 100);
+        }
+        
+        // Обробка подій
+        clickerButton.addEventListener('click', handleClick);
+        exitButton.addEventListener('click', handleExitClick);
+        cancelExitButton.addEventListener('click', cancelExit);
+        confirmExitButton.addEventListener('click', confirmExit);
+        
+        // Закриття модального вікна при кліку на тло
+        exitModal.addEventListener('click', function(e) {
+            if (e.target === exitModal) {
+                cancelExit();
+            }
+        });
+        
+        // Закриття модального вікна по Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !exitModal.classList.contains('hidden')) {
+                cancelExit();
+            }
+        });
+        
+        // Ініціалізуємо клікер при завантаженні
+        window.addEventListener('DOMContentLoaded', initClicker);
+        
+        // Додаємо можливість клікати пробілом
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' && !exitModal.classList.contains('hidden')) {
+                e.preventDefault();
+                handleClick();
+            }
+        });
+        
+        // Інформація про додаткові можливості
+        console.log("Інформація про сайт Клікер:");
+        console.log("1. Натискайте пробіл для швидких кліків");
+        console.log("2. Результати зберігаються в локальному сховищі");
+        console.log("3. Сайт адаптивний для мобільних пристроїв");
+    </script>
+</body>
+</html>
